@@ -4,6 +4,50 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: changed
+          description: Bump Gotenberg to 9.11.1
+        - kind: added
+          description: Gotenberg adds the clear-metadata stage and the /forms/pdf/clear-metadata route
+        - kind: fixed
+          description: Upstream, merged and split PDFs keep their internal links, and flatten-form handles an unchecked box with no off appearance
+        - kind: security
+          description: Upstream, LibreOffice no longer fetches certificates, revocation lists or OCSP responses while validating a signed document, which bypassed the LibreOffice deny and allow lists
+      artifacthub.io/links: |
+        - name: Projects Homepage
+          url: https://gotenberg.dev/
+        - name: Projects GitHub
+          url: https://github.com/gotenberg/gotenberg
+        - name: Chart's GitHub
+          url: https://github.com/MaikuMori/helm-charts/tree/master/charts/gotenberg
+        - name: Chart's Changelog
+          url: https://github.com/MaikuMori/helm-charts/blob/master/charts/gotenberg/CHANGELOG.md
+      artifacthub.io/signKey: |
+        fingerprint: F29F20C1CBD1FDE9566828E0641F7D67BC03019B
+        url: https://raw.githubusercontent.com/MaikuMori/helm-charts/master/pubkey.asc
+    apiVersion: v2
+    appVersion: 9.11.1
+    created: "2026-12-02T17:19:39.253213014Z"
+    description: A Helm chart for Gotenberg
+    digest: fd313e113401473a95a7870e09f6336258c46ed18bf46e22c6bcdeda3abc65ca
+    icon: https://user-images.githubusercontent.com/8983173/130322857-185831e2-f041-46eb-a17f-0a69d066c4e5.png
+    keywords:
+    - gotenberg
+    - pdf
+    kubeVersion: '>=1.30.0-0'
+    maintainers:
+    - email: mikskalnins@maikumori.com
+      name: MaikuMori
+      url: maikumori.com
+    name: gotenberg
+    sources:
+    - https://github.com/gotenberg/gotenberg
+    - https://github.com/MaikuMori/helm-charts/tree/master/charts/gotenberg
+    type: application
+    urls:
+    - https://github.com/MaikuMori/helm-charts/releases/download/gotenberg-2.1.0/gotenberg-2.1.0.tgz
+    version: 2.1.0
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
           description: Bump Gotenberg to 9.10.2, a major release. Read Gotenberg's upgrade guide before you upgrade
         - kind: changed
           description: The chart needs Kubernetes 1.30 or later
@@ -1892,4 +1936,4 @@ entries:
     urls:
     - https://github.com/MaikuMori/helm-charts/releases/download/gotenberg-0.1.0/gotenberg-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-27T03:18:12.3000911Z"
+generated: "2026-12-02T17:19:39.253335539Z"
