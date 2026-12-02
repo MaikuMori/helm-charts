@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0
+
+- Bump `gotenberg` version `9.10.2` -> `9.11.1`. See the release notes for [9.10.3](https://github.com/gotenberg/gotenberg/releases/tag/v9.10.3), [9.11.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.11.0) and [9.11.1](https://github.com/gotenberg/gotenberg/releases/tag/v9.11.1).
+- **Upstream feature**: the `clear-metadata` stage and `/forms/pdf/clear-metadata` route remove every document property and the XMP metadata.
+- **Upstream fix**: merged and split PDFs keep their internal links, and `flatten-form` drops an unchecked box that has no "off" appearance instead of answering `400`.
+- **Upstream security fix**: LibreOffice no longer fetches issuer certificates, revocation lists or OCSP responses while validating a signed document. Those requests bypassed `libreoffice.denyPrivateIps`, `libreoffice.denyList` and `libreoffice.allowList`.
+
 ## 2.0.0
 
 Chart 2.0.0 moves to Gotenberg 9, a major release. Read Gotenberg's [upgrade guide](https://gotenberg.dev/docs/getting-started/upgrade) before you upgrade.
