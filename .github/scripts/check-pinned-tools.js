@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { sanitizeUpstreamMarkdown } = require('./upstream-markdown.js');
 
 const WORKFLOWS = '.github/workflows';
 const TEST_WORKFLOW = `${WORKFLOWS}/test.yml`;
@@ -17,6 +18,9 @@ const LABEL = 'dependencies';
 const BOT = process.env.BOT ?? 'github-actions[bot]';
 const COOLDOWN_DAYS = 7;
 const cutoff = Date.now() - COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
+// GitHub caps a PR body at 65 536 characters.
+const BODY_MAX = 60000;
+const RELEASE_BODY_MAX = 8000;
 
 const TOOLS = [
   { name: 'Helm', repo: 'helm/helm', pin: /version: (v[1-9]\d*\.\d+\.\d+)$/gm },
@@ -25,6 +29,28 @@ const TOOLS = [
   { name: 'kind', repo: 'kubernetes-sigs/kind', pin: /version: (v0\.\d+\.\d+)$/gm },
   { name: 'Gateway API CRDs', repo: 'kubernetes-sigs/gateway-api', pin: /gateway-api\/releases\/download\/(v[\d.]+)\//g },
 ];
+
+const parseVersion = v => v.replace(/^v/, '').split('.').map(Number);
+const compareVersions = (a, b) => {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] ?? 0) - (b[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+};
+
+// Published releases of a repo that `include` accepts, newest first. Stops
+// paging at the page holding `current`, the pinned release.
+async function listReleases(github, repository, current, include) {
+  const [owner, repo] = repository.split('/');
+  const releases = [];
+  const pages = github.paginate.iterator(github.rest.repos.listReleases, { owner, repo, per_page: 100 });
+  for await (const { data } of pages) {
+    releases.push(...data.filter(r => !r.draft && !r.prerelease && include(r)));
+    if (data.some(r => r.tag_name.replace(/^v/, '') === current.replace(/^v/, ''))) break;
+  }
+  return releases;
+}
 
 // Files as the updates leave them, read from the checkout on first use.
 const files = new Map();
@@ -70,7 +96,15 @@ async function updateTools(github) {
     if (Date.parse(release.published_at) > cutoff) continue;
 
     bumpPin(tool, current, pinned);
-    updates.push(`- **${tool.name}** \`${current}\` → [\`${pinned}\`](${release.html_url})`);
+    const releases = await listReleases(github, tool.repo, current, r =>
+      /^v?\d+\.\d+\.\d+$/.test(r.tag_name)
+      && compareVersions(parseVersion(r.tag_name), parseVersion(current)) > 0
+      && compareVersions(parseVersion(r.tag_name), parseVersion(latest)) <= 0);
+    updates.push({
+      line: `- **${tool.name}** \`${current}\` → [\`${pinned}\`](${release.html_url})`,
+      name: tool.name,
+      releases,
+    });
   }
   return updates;
 }
@@ -92,7 +126,7 @@ async function updateKindNodeImages(github) {
 
   const indent = `${matrix[1]}  `;
   write(TEST_WORKFLOW, workflow.replace(matrix[2], images.map(i => `${indent}- ${i}\n`).join('')));
-  return `- **kind node images** (\`k8s\` matrix in \`${TEST_WORKFLOW}\`) set to the [kind ${kind} release](${release.html_url})'s`;
+  return { line: `- **kind node images** (\`k8s\` matrix in \`${TEST_WORKFLOW}\`) set to the [kind ${kind} release](${release.html_url})'s` };
 }
 
 // Digest of an image tag on ghcr.io, through an anonymous pull token.
@@ -136,17 +170,14 @@ async function updateMicroShift(github) {
 
   const digest = await ghcrDigest('microshift-io/microshift', latest.tag_name);
   write(TEST_WORKFLOW, workflow.replace(image, `ghcr.io/microshift-io/microshift:${latest.tag_name}@${digest}`));
-  return `- **MicroShift** \`${current}\` → [\`${latest.tag_name}\`](${latest.html_url})`;
+  return {
+    line: `- **MicroShift** \`${current}\` → [\`${latest.tag_name}\`](${latest.html_url})`,
+    name: 'MicroShift',
+    releases: releases.filter(r =>
+      !r.prerelease && !r.draft && !/\.ec\.\d+$/.test(r.tag_name)
+      && Date.parse(r.published_at) > pinnedAt && Date.parse(r.published_at) <= Date.parse(latest.published_at)),
+  };
 }
-
-const parseVersion = v => v.split('.').map(Number);
-const compareVersions = (a, b) => {
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    const d = (a[i] ?? 0) - (b[i] ?? 0);
-    if (d !== 0) return d;
-  }
-  return 0;
-};
 
 // Newest x.y.z tag of the helm test image on Docker Hub, or the pinned tag
 // when it was rebuilt under a different digest.
@@ -188,7 +219,37 @@ async function updateTestImage() {
     .replace(/(\$pinnedDigest := ")[^"]+/, `$1${target.digest}`));
   const page = hubRepository.startsWith('library/') ? `_/${name}` : `r/${name}`;
   const url = `https://hub.docker.com/${page}/tags?name=${target.name}`;
-  return `- **helm test image** (\`gotenberg.testImage\` in \`${HELPERS}\`) \`${name}:${tag}@${digest.slice(0, 19)}…\` → [\`${name}:${target.name}@${target.digest.slice(0, 19)}…\`](${url})`;
+  return { line: `- **helm test image** (\`gotenberg.testImage\` in \`${HELPERS}\`) \`${name}:${tag}@${digest.slice(0, 19)}…\` → [\`${name}:${target.name}@${target.digest.slice(0, 19)}…\`](${url})` };
+}
+
+// The updates as a PR body, with each update's release notes newest first, as
+// many as fit.
+function pullBody(updates) {
+  const summary = [
+    `Updates pinned test tools and images to newer releases at least ${COOLDOWN_DAYS} days old:`,
+    '',
+    ...updates.map(u => u.line),
+  ].join('\n');
+  const notes = updates.flatMap(({ name, releases = [] }) => releases.map(r => {
+    const text = sanitizeUpstreamMarkdown(r.body ?? '');
+    let fitted = text;
+    if (text.length > RELEASE_BODY_MAX) {
+      fitted = text.slice(0, RELEASE_BODY_MAX);
+      if ((fitted.match(/^ *```/gm) ?? []).length % 2) fitted += '\n```';
+      fitted += `\n\n_…truncated (${text.length - RELEASE_BODY_MAX} characters omitted)_`;
+    }
+    return `<details>\n<summary>${name} <a href="${r.html_url}">${r.tag_name}</a></summary>\n\n${fitted}\n\n</details>`;
+  }));
+  if (notes.length === 0) return summary;
+
+  const omitted = '_…more release notes omitted to fit GitHub\'s size limit._';
+  let body = `${summary}\n\n## Release notes`;
+  for (const [i, note] of notes.entries()) {
+    const room = BODY_MAX - (i < notes.length - 1 ? omitted.length + 2 : 0);
+    if (body.length + note.length + 2 > room) return `${body}\n\n${omitted}`;
+    body += `\n\n${note}`;
+  }
+  return body;
 }
 
 // Commits the updated files on top of the default branch, through the API so
@@ -255,11 +316,7 @@ module.exports = async ({ github, context, core }) => {
     return;
   }
 
-  const body = [
-    `Updates pinned test tools and images to newer releases at least ${COOLDOWN_DAYS} days old:`,
-    '',
-    ...updates,
-  ].join('\n');
+  const body = pullBody(updates);
   core.info(body);
 
   if (maintained) {
