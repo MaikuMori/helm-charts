@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0
+
+- Bump `gotenberg` version `9.11.1` -> `9.13.0`. See the release notes for [9.12.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.12.0) and [9.13.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.13.0).
+- **Upstream feature**: `failOnMissingFonts` on `/forms/libreoffice/convert` fails the request with `409` when a document uses a font the image lacks.
+- **Upstream feature**: `ignoreResourceLoadingFailedDomains` on the Chromium routes lists domains whose failed loads don't trip `failOnResourceLoadingFailed`.
+- **Upstream behaviour change**: merged PDFs sort the same whatever the upload order, with a leading number before a trailing one (`2a.pdf` before `Annex1.pdf`), and screenshots load the page at the requested `width` and `height`.
+- **Upstream security fix**: LibreOffice no longer requests the images and style sheets linked by HTML a DOCX embeds. By default, `libreoffice.denyPrivateIps`, `libreoffice.denyList` and `libreoffice.allowList` didn't block those requests.
+
 ## 2.1.0
 
 - Bump `gotenberg` version `9.10.2` -> `9.11.1`. See the release notes for [9.10.3](https://github.com/gotenberg/gotenberg/releases/tag/v9.10.3), [9.11.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.11.0) and [9.11.1](https://github.com/gotenberg/gotenberg/releases/tag/v9.11.1).
