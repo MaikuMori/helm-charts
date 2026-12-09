@@ -4,8 +4,8 @@ icon: https://user-images.githubusercontent.com/8983173/130322857-185831e2-f041-
 description: A Helm chart for Gotenberg
 
 type: application
-version: "2.1.0"
-appVersion: "9.11.1"
+version: "2.2.0"
+appVersion: "9.13.0"
 kubeVersion: ">=1.30.0-0"
 
 keywords:
@@ -39,10 +39,10 @@ annotations:
     url: https://raw.githubusercontent.com/MaikuMori/helm-charts/master/pubkey.asc
   artifacthub.io/changes: |
     - kind: changed
-      description: Bump Gotenberg to 9.11.1
+      description: Bump Gotenberg to 9.13.0
     - kind: added
-      description: Gotenberg adds the clear-metadata stage and the /forms/pdf/clear-metadata route
-    - kind: fixed
-      description: Upstream, merged and split PDFs keep their internal links, and flatten-form handles an unchecked box with no off appearance
+      description: Gotenberg adds failOnMissingFonts to the LibreOffice route and ignoreResourceLoadingFailedDomains to the Chromium routes
+    - kind: changed
+      description: Upstream, merged PDFs sort names with a leading number before names with a trailing one, whatever the upload order, and screenshots load the page at the requested size
     - kind: security
-      description: Upstream, LibreOffice no longer fetches certificates, revocation lists or OCSP responses while validating a signed document, which bypassed the LibreOffice deny and allow lists
+      description: Upstream, LibreOffice no longer requests the images and style sheets linked by HTML a DOCX embeds, which libreoffice.denyPrivateIps and the deny and allow lists didn't block by default

@@ -91,7 +91,7 @@ jobs:
           version: v4.3.2
 
       - name: Install helm-unittest
-        run: helm plugin install https://github.com/helm-unittest/helm-unittest/releases/download/v1.2.1/unittest-1.2.1.tgz --verify=false
+        run: helm plugin install https://github.com/helm-unittest/helm-unittest/releases/download/v1.3.0/unittest-1.3.0.tgz --verify=false
 
       - name: Run helm-unittest
         run: |
