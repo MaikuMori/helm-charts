@@ -5,7 +5,7 @@ description: A Helm chart for Gotenberg
 
 type: application
 version: "2.2.0"
-appVersion: "9.13.0"
+appVersion: "9.14.0"
 kubeVersion: ">=1.30.0-0"
 
 keywords:
