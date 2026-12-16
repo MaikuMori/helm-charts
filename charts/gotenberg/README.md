@@ -1,7 +1,7 @@
 # Gotenberg
 
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/gotenberg)](https://artifacthub.io/packages/helm/maikumori/gotenberg)
-![Version: 2.2.0](https://img.shields.io/badge/Version-2.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 9.13.0](https://img.shields.io/badge/AppVersion-9.13.0-informational?style=flat-square)
+![Version: 2.3.0](https://img.shields.io/badge/Version-2.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 9.15.0](https://img.shields.io/badge/AppVersion-9.15.0-informational?style=flat-square)
 
 This is a HELM chart for Gotenberg.
 
@@ -113,13 +113,13 @@ Chart releases are typically published when new features or breaking changes are
 To use a specific version of Gotenberg:
 
 ```console
-helm upgrade --install my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.13.0"
+helm upgrade --install my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.15.0"
 ```
 
 Or with `--rollback-on-failure` (`--atomic` on Helm 3) for automatic rollback on failure:
 
 ```console
-helm upgrade --install --rollback-on-failure my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.13.0"
+helm upgrade --install --rollback-on-failure my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.15.0"
 ```
 
 This allows you to stay current with Gotenberg releases without waiting for a new chart version, as there are typically no breaking changes within a major version. A newer flag the chart maps needs a Gotenberg version that has it.
@@ -130,10 +130,10 @@ Tags can be moved to point at a different image. To pull exactly the image you r
 
 ```console
 helm upgrade --install my-release oci://ghcr.io/maikumori/helm-charts/gotenberg \
-  --set image.tag="9.13.0" --set image.digest="sha256:<digest>"
+  --set image.tag="9.15.0" --set image.digest="sha256:<digest>"
 ```
 
-`docker buildx imagetools inspect gotenberg/gotenberg:9.13.0` prints the digest. The `helm test` image is pinned by digest unless you set `testImage.tag` or `testImage.digest`.
+`docker buildx imagetools inspect gotenberg/gotenberg:9.15.0` prints the digest. The `helm test` image is pinned by digest unless you set `testImage.tag` or `testImage.digest`.
 
 ## Resources
 
@@ -155,7 +155,7 @@ extraEnv:
     value: 1000MiB
 ```
 
-See [Limits](https://gotenberg.dev/docs/operate/limits) for these and the PDF module's limits.
+LibreOffice's memory follows the decoded size of a document's pictures, not the file's size. For documents with large photos, `libreOffice.downscaleImagesTo` shrinks the pictures before conversion and `libreOffice.pagesPerExport` exports long documents in parts. See [Limits](https://gotenberg.dev/docs/operate/limits) for these and the PDF module's limits.
 
 ## Hardening Example
 
@@ -326,11 +326,13 @@ A blank default means the chart leaves the key unset, so Gotenberg or Kubernetes
 | `libreOffice.denyPrivateIps` |  | Reject LibreOffice requests resolving to a non-public IP (loopback, RFC1918, link-local, IPv6 unique-local). A URL matching `allowList` skips the IP-class check; a URL matching `denyList` is always rejected. |
 | `libreOffice.denyPublicIps` |  | Reject LibreOffice requests resolving to a public IP. Setting both `denyPrivateIps` and `denyPublicIps` to true rejects every URL unless the allow-list matches. |
 | `libreOffice.disableRoutes` |  | Disable the routes |
+| `libreOffice.downscaleImagesTo` |  | Set the default of the `downscaleImagesTo` form field: the JPEG and PNG pictures of an OOXML or ODF document shrink to that many pixels on their longest side before LibreOffice reads them, which bounds the memory a conversion needs. Leave unset for the upstream default (0, pictures kept as they are). Added in Gotenberg 9.14.0. |
 | `libreOffice.enableEnvironmentProxy` |  | Route LibreOffice requests through the proxy defined by the standard `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` variables (set them via `extraEnv`), credentials included. |
 | `libreOffice.enableMacros` |  | Run the macros of converted documents, including those bound to document events. Macros run code inside the container: enable it only for trusted documents. |
 | `libreOffice.idleShutdownTimeout` |  | Duration after which idle LibreOffice processes are shut down (e.g., "30s"). Set to 0s or leave empty to disable (default 0s, disabled). |
-| `libreOffice.maxMemory` |  | Set the memory LibreOffice may hold during a conversion, e.g. "900MB". Over it, Gotenberg kills LibreOffice and answers that conversion 422. Keep it and `chromium.maxMemory` together under the container's memory limit. Empty disables it. Added in Gotenberg 9.6.0. |
+| `libreOffice.maxMemory` |  | Set the memory LibreOffice may hold during a conversion, e.g. "900MB". Over it, Gotenberg kills LibreOffice and answers that conversion 422. Keep it and `chromium.maxMemory` together under the container's memory limit. Unset, Gotenberg 9.14.0 and later stop LibreOffice shortly before the container's memory limit instead, on cgroup v2. Added in Gotenberg 9.6.0. |
 | `libreOffice.maxQueueSize` |  | Maximum request queue size for LibreOffice. Set to 0 to disable this feature. Leave unset for the upstream default (0). |
+| `libreOffice.pagesPerExport` |  | Set the default of the `pagesPerExport` form field: a document of more pages exports in parts of that many pages, each from a fresh load, merged into one PDF, so LibreOffice holds one part's pictures at a time. A document whose pictures fit `maxMemory`, or else the container's memory, exports in one part. Leave unset for the upstream default (0, one part). Added in Gotenberg 9.15.0. |
 | `libreOffice.restartAfter` |  | Number of conversions after which LibreOffice will automatically restart. Set to 0 to disable this feature. Leave unset for the upstream default (10). |
 | `libreOffice.startTimeout` |  | Maximum duration to wait for LibreOffice to start or restart (default 20s) |
 
