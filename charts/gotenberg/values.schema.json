@@ -3,6 +3,7 @@
   "type": "object",
   "properties": {
     "affinity": {
+      "description": "Affinity rules for the pods",
       "type": "object"
     },
     "api": {
@@ -253,23 +254,29 @@
       "type": "object",
       "properties": {
         "behavior": {
+          "description": "Scaling behavior of the HorizontalPodAutoscaler",
           "type": "object"
         },
         "enabled": {
+          "description": "Create a HorizontalPodAutoscaler, which then sets the number of pods",
           "type": "boolean"
         },
         "extraMetrics": {
+          "description": "Additional metrics for the HorizontalPodAutoscaler",
           "type": "array"
         },
         "maxReplicas": {
+          "description": "Maximum number of pods",
           "type": "integer",
           "minimum": 1
         },
         "minReplicas": {
+          "description": "Minimum number of pods",
           "type": "integer",
           "minimum": 1
         },
         "targetCPUUtilizationPercentage": {
+          "description": "Target average CPU utilization percentage",
           "type": "integer"
         },
         "targetMemoryUtilizationPercentage": {
@@ -490,6 +497,7 @@
       "type": "array"
     },
     "fullnameOverride": {
+      "description": "Override the full name of the resources",
       "type": "string"
     },
     "gateway": {
@@ -563,6 +571,7 @@
           "pattern": "^(sha256:[a-f0-9]{64})?$"
         },
         "pullPolicy": {
+          "description": "Image pull policy",
           "type": "string",
           "enum": [
             "Always",
@@ -571,6 +580,7 @@
           ]
         },
         "repository": {
+          "description": "Image repository",
           "type": "string",
           "minLength": 1
         },
@@ -582,6 +592,7 @@
       "additionalProperties": false
     },
     "imagePullSecrets": {
+      "description": "Secrets for pulling images from a private registry",
       "type": "array"
     },
     "ingress": {
@@ -914,6 +925,7 @@
       "additionalProperties": false
     },
     "nameOverride": {
+      "description": "Override the chart name in resource names",
       "type": "string"
     },
     "networkPolicy": {
@@ -941,6 +953,7 @@
       "additionalProperties": false
     },
     "nodeSelector": {
+      "description": "Node labels for pod assignment",
       "type": "object"
     },
     "pdb": {
@@ -1087,6 +1100,7 @@
       "additionalProperties": false
     },
     "podAnnotations": {
+      "description": "Annotations to add to the pods",
       "type": "object"
     },
     "podLabels": {
@@ -1094,6 +1108,7 @@
       "type": "object"
     },
     "podSecurityContext": {
+      "description": "Define the security context for the pod",
       "type": "object"
     },
     "progressDeadlineSeconds": {
@@ -1121,14 +1136,16 @@
       }
     },
     "replicaCount": {
+      "description": "Number of pods. Ignored when `autoscaling.enabled` is true.",
       "type": "integer",
       "minimum": 0
     },
     "resources": {
+      "description": "Container resource requests and limits",
       "type": "object"
     },
     "securityContext": {
-      "description": "Define the security context for the container. Keys set here override the default's, e.g. `runAsUser`, and the rest stays; set a key to loosen it, e.g. `allowPrivilegeEscalation: true`.",
+      "description": "Define the security context for the container. The default meets the Pod Security `restricted` level: it runs as non-root user 1001, with no privilege escalation, all capabilities dropped and the `RuntimeDefault` seccomp profile unless `podSecurityContext` sets one. On OpenShift, the user, non-root check and seccomp profile are left to the SCC. The root filesystem stays writable for Chromium. Keys set here override the default's, e.g. `runAsUser`, and the rest stays; set a key to loosen it, e.g. `allowPrivilegeEscalation: true`.",
       "type": "object"
     },
     "service": {
@@ -1139,11 +1156,13 @@
           "type": "object"
         },
         "port": {
+          "description": "Service port",
           "type": "integer",
           "maximum": 65535,
           "minimum": 1
         },
         "type": {
+          "description": "Service type",
           "type": "string",
           "enum": [
             "ClusterIP",
@@ -1170,7 +1189,7 @@
           "type": "boolean"
         },
         "name": {
-          "description": "The name of the service account to use. # If not set and create is true, a name is generated using the fullname template",
+          "description": "The name of the service account to use. If not set and create is true, a name is generated using the fullname template",
           "type": "string"
         }
       },
@@ -1203,6 +1222,7 @@
       }
     },
     "strategy": {
+      "description": "Deployment update strategy, e.g. `type: Recreate`",
       "type": "object"
     },
     "terminationGracePeriodSeconds": {
@@ -1214,7 +1234,6 @@
       "minimum": 0
     },
     "testImage": {
-      "description": "Image configuration for the helm test pod",
       "type": "object",
       "properties": {
         "digest": {
@@ -1245,22 +1264,26 @@
       "type": "object"
     },
     "tolerations": {
+      "description": "Tolerations for the pods",
       "type": "array"
     },
     "topologySpreadConstraints": {
+      "description": "Topology spread constraints for the pods",
       "type": "array"
     },
     "volumeMounts": {
+      "description": "Additional volume mounts for the Gotenberg container, see values.yaml for an example.",
       "type": "array"
     },
     "volumes": {
+      "description": "Additional volumes for the pod, see values.yaml for an example.",
       "type": "array"
     },
     "vpa": {
       "type": "object",
       "properties": {
         "enabled": {
-          "description": "Create a VerticalPodAutoscaler resource for right-sizing pod resources. Requires the VPA controller to be installed in the cluster. See also: https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler",
+          "description": "Create a VerticalPodAutoscaler resource for right-sizing pod resources. Requires the [VPA controller](https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler) to be installed in the cluster.",
           "type": "boolean"
         },
         "resourcePolicy": {
