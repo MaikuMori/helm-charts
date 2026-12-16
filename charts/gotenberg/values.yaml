@@ -412,8 +412,12 @@ libreOffice:  # @schema additionalProperties: false
   denyPublicIps:  # @schema type: [boolean, null]
   # -- (bool) Route LibreOffice requests through the proxy defined by the standard `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` variables (set them via `extraEnv`), credentials included.
   enableEnvironmentProxy:  # @schema type: [boolean, null]
-  # -- (string) Set the memory LibreOffice may hold during a conversion, e.g. "900MB". Over it, Gotenberg kills LibreOffice and answers that conversion 422. Keep it and `chromium.maxMemory` together under the container's memory limit. Empty disables it. Added in Gotenberg 9.6.0.
+  # -- (string) Set the memory LibreOffice may hold during a conversion, e.g. "900MB". Over it, Gotenberg kills LibreOffice and answers that conversion 422. Keep it and `chromium.maxMemory` together under the container's memory limit. Unset, Gotenberg 9.14.0 and later stop LibreOffice shortly before the container's memory limit instead, on cgroup v2. Added in Gotenberg 9.6.0.
   maxMemory:  # @schema type: [string, null]
+  # -- (int) Set the default of the `downscaleImagesTo` form field: the JPEG and PNG pictures of an OOXML or ODF document shrink to that many pixels on their longest side before LibreOffice reads them, which bounds the memory a conversion needs. Leave unset for the upstream default (0, pictures kept as they are). Added in Gotenberg 9.14.0.
+  downscaleImagesTo:  # @schema type: [integer, null]; minimum: 0
+  # -- (int) Set the default of the `pagesPerExport` form field: a document of more pages exports in parts of that many pages, each from a fresh load, merged into one PDF, so LibreOffice holds one part's pictures at a time. A document whose pictures fit `maxMemory`, or else the container's memory, exports in one part. Leave unset for the upstream default (0, one part). Added in Gotenberg 9.15.0.
+  pagesPerExport:  # @schema type: [integer, null]; minimum: 0
   # -- (bool) Run the macros of converted documents, including those bound to document events. Macros run code inside the container: enable it only for trusted documents.
   enableMacros:  # @schema type: [boolean, null]
 

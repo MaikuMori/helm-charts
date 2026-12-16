@@ -80,11 +80,13 @@ libreOffice:
   denyPrivateIps: true
   denyPublicIps: true
   disableRoutes: true
+  downscaleImagesTo: 7
   enableEnvironmentProxy: true
   enableMacros: true
   idleShutdownTimeout: 7s
   maxMemory: maxMemory-value
   maxQueueSize: 7
+  pagesPerExport: 7
   restartAfter: 7
   startTimeout: 7s
 logging:

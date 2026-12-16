@@ -258,6 +258,8 @@ test/flags-test.js reads this table.
   (list "libreoffice-deny-public-ips" .Values.libreOffice.denyPublicIps)
   (list "libreoffice-enable-environment-proxy" .Values.libreOffice.enableEnvironmentProxy)
   (list "libreoffice-max-memory" .Values.libreOffice.maxMemory)
+  (list "libreoffice-downscale-images-to" .Values.libreOffice.downscaleImagesTo)
+  (list "libreoffice-pages-per-export" .Values.libreOffice.pagesPerExport)
   (list "libreoffice-enable-macros" .Values.libreOffice.enableMacros)
   (list "pdf-max-concurrency" .Values.pdf.maxConcurrency)
   (list "pdf-disable-routes" .Values.pdf.disableRoutes)

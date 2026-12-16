@@ -59,6 +59,8 @@ libreOffice:
   denyPrivateIps: true
   enableEnvironmentProxy: true
   maxMemory: 1500MB
+  downscaleImagesTo: 3072
+  pagesPerExport: 10
   enableMacros: true
 pdf:
   maxConcurrency: 2

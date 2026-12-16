@@ -682,6 +682,14 @@
             "null"
           ]
         },
+        "downscaleImagesTo": {
+          "description": "Set the default of the `downscaleImagesTo` form field: the JPEG and PNG pictures of an OOXML or ODF document shrink to that many pixels on their longest side before LibreOffice reads them, which bounds the memory a conversion needs. Leave unset for the upstream default (0, pictures kept as they are). Added in Gotenberg 9.14.0.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
         "enableEnvironmentProxy": {
           "description": "Route LibreOffice requests through the proxy defined by the standard `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` variables (set them via `extraEnv`), credentials included.",
           "type": [
@@ -705,7 +713,7 @@
           "pattern": "^[-+]?(0|(([0-9]+(\\.[0-9]*)?|\\.[0-9]+)(ns|us|µs|μs|ms|s|m|h))+)$"
         },
         "maxMemory": {
-          "description": "Set the memory LibreOffice may hold during a conversion, e.g. \"900MB\". Over it, Gotenberg kills LibreOffice and answers that conversion 422. Keep it and `chromium.maxMemory` together under the container's memory limit. Empty disables it. Added in Gotenberg 9.6.0.",
+          "description": "Set the memory LibreOffice may hold during a conversion, e.g. \"900MB\". Over it, Gotenberg kills LibreOffice and answers that conversion 422. Keep it and `chromium.maxMemory` together under the container's memory limit. Unset, Gotenberg 9.14.0 and later stop LibreOffice shortly before the container's memory limit instead, on cgroup v2. Added in Gotenberg 9.6.0.",
           "type": [
             "string",
             "null"
@@ -713,6 +721,14 @@
         },
         "maxQueueSize": {
           "description": "Maximum request queue size for LibreOffice. Set to 0 to disable this feature. Leave unset for the upstream default (0).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "pagesPerExport": {
+          "description": "Set the default of the `pagesPerExport` form field: a document of more pages exports in parts of that many pages, each from a fresh load, merged into one PDF, so LibreOffice holds one part's pictures at a time. A document whose pictures fit `maxMemory`, or else the container's memory, exports in one part. Leave unset for the upstream default (0, one part). Added in Gotenberg 9.15.0.",
           "type": [
             "integer",
             "null"
