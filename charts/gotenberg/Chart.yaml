@@ -4,8 +4,8 @@ icon: https://user-images.githubusercontent.com/8983173/130322857-185831e2-f041-
 description: A Helm chart for Gotenberg
 
 type: application
-version: "2.2.0"
-appVersion: "9.13.0"
+version: "2.3.0"
+appVersion: "9.15.0"
 kubeVersion: ">=1.30.0-0"
 
 keywords:
@@ -39,10 +39,12 @@ annotations:
     url: https://raw.githubusercontent.com/MaikuMori/helm-charts/master/pubkey.asc
   artifacthub.io/changes: |
     - kind: changed
-      description: Bump Gotenberg to 9.13.0
+      description: Bump Gotenberg to 9.15.0
     - kind: added
-      description: Gotenberg adds failOnMissingFonts to the LibreOffice route and ignoreResourceLoadingFailedDomains to the Chromium routes
+      description: Add libreOffice.downscaleImagesTo and libreOffice.pagesPerExport to lower the memory documents with large pictures need
     - kind: changed
-      description: Upstream, merged PDFs sort names with a leading number before names with a trailing one, whatever the upload order, and screenshots load the page at the requested size
-    - kind: security
-      description: Upstream, LibreOffice no longer requests the images and style sheets linked by HTML a DOCX embeds, which libreoffice.denyPrivateIps and the deny and allow lists didn't block by default
+      description: Upstream, Gotenberg stops LibreOffice shortly before the container's memory limit when libreOffice.maxMemory is unset, and documents set in Cambria break lines as in Word
+    - kind: fixed
+      description: Upstream, a Chromium restart no longer crashes Gotenberg, and a LibreOffice crash retry converts the document instead of answering 400
+    - kind: changed
+      description: Group the README's values table by area and describe every value

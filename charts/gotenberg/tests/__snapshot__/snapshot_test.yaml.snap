@@ -576,6 +576,8 @@ matches with every flag set:
                 - --libreoffice-deny-public-ips=true
                 - --libreoffice-enable-environment-proxy=true
                 - --libreoffice-max-memory=maxMemory-value
+                - --libreoffice-downscale-images-to=7
+                - --libreoffice-pages-per-export=7
                 - --libreoffice-enable-macros=true
                 - --pdf-max-concurrency=7
                 - --pdf-disable-routes=true

@@ -113,13 +113,13 @@ Chart releases are typically published when new features or breaking changes are
 To use a specific version of Gotenberg:
 
 ```console
-helm upgrade --install my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.13.0"
+helm upgrade --install my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.15.0"
 ```
 
 Or with `--rollback-on-failure` (`--atomic` on Helm 3) for automatic rollback on failure:
 
 ```console
-helm upgrade --install --rollback-on-failure my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.13.0"
+helm upgrade --install --rollback-on-failure my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.15.0"
 ```
 
 This allows you to stay current with Gotenberg releases without waiting for a new chart version, as there are typically no breaking changes within a major version. A newer flag the chart maps needs a Gotenberg version that has it.
@@ -130,10 +130,10 @@ Tags can be moved to point at a different image. To pull exactly the image you r
 
 ```console
 helm upgrade --install my-release oci://ghcr.io/maikumori/helm-charts/gotenberg \
-  --set image.tag="9.13.0" --set image.digest="sha256:<digest>"
+  --set image.tag="9.15.0" --set image.digest="sha256:<digest>"
 ```
 
-`docker buildx imagetools inspect gotenberg/gotenberg:9.13.0` prints the digest. The `helm test` image is pinned by digest unless you set `testImage.tag` or `testImage.digest`.
+`docker buildx imagetools inspect gotenberg/gotenberg:9.15.0` prints the digest. The `helm test` image is pinned by digest unless you set `testImage.tag` or `testImage.digest`.
 
 ## Resources
 
@@ -155,7 +155,7 @@ extraEnv:
     value: 1000MiB
 ```
 
-See [Limits](https://gotenberg.dev/docs/operate/limits) for these and the PDF module's limits.
+LibreOffice's memory follows the decoded size of a document's pictures, not the file's size. For documents with large photos, `libreOffice.downscaleImagesTo` shrinks the pictures before conversion and `libreOffice.pagesPerExport` exports long documents in parts. See [Limits](https://gotenberg.dev/docs/operate/limits) for these and the PDF module's limits.
 
 ## Hardening Example
 
@@ -174,4 +174,49 @@ OpenShift support is best effort. When the cluster serves the `security.openshif
 
 {{ template "chart.requirementsSection" . }}
 
-{{ template "chart.valuesSection" . }}
+## Values
+
+A blank default means the chart leaves the key unset, so Gotenberg or Kubernetes applies its own default. [values.yaml](https://github.com/MaikuMori/helm-charts/blob/master/charts/gotenberg/values.yaml) has examples.
+
+{{- define "valuesTable" }}
+| Key | Default | Description |
+|-----|---------|-------------|
+{{- range . }}
+{{- $default := .Default | default .AutoDefault }}
+| `{{ .Key }}` | {{ if not (has $default (list "`nil`" "`\"\"`" "`{}`" "`[]`")) }}{{ $default }}{{ end }} | {{ .Description | default .AutoDescription }} |
+{{- end }}
+{{- end }}
+
+{{- $groups := list
+  (list "API" "api")
+  (list "Chromium" "chromium")
+  (list "LibreOffice" "libreOffice")
+  (list "PDF Engines" "pdf")
+  (list "Webhook" "webhook")
+  (list "Logging and Core" "logging" "gotenberg")
+  (list "Metrics" "metrics")
+  (list "Image" "image" "imagePullSecrets")
+  (list "Workload" "replicaCount" "strategy" "progressDeadlineSeconds" "resources" "extraEnv" "volumes" "volumeMounts" "initContainers" "lifecycle" "terminationGracePeriodSeconds" "livenessProbe" "readinessProbe" "startupProbe" "podAnnotations" "podLabels" "enableServiceLinks" "nameOverride" "fullnameOverride")
+  (list "Scheduling" "nodeSelector" "tolerations" "affinity" "topologySpreadConstraints")
+  (list "Scaling and Disruption" "autoscaling" "vpa" "pdb")
+  (list "Service, Ingress and Gateway" "service" "ingress" "gateway")
+  (list "Security" "serviceAccount" "podSecurityContext" "securityContext" "networkPolicy")
+  (list "Helm Test" "testImage" "testPodAnnotations")
+}}
+{{- $grouped := list }}
+{{- range $groups }}
+{{- $keys := rest . }}
+{{- $grouped = concat $grouped $keys }}
+{{- $rows := list }}
+{{- range $.Values }}{{ if has (first (splitList "." .Key)) $keys }}{{ $rows = append $rows . }}{{ end }}{{ end }}
+
+### {{ first . }}
+{{ template "valuesTable" $rows }}
+{{- end }}
+{{- $rows := list }}
+{{- range .Values }}{{ if not (has (first (splitList "." .Key)) $grouped) }}{{ $rows = append $rows . }}{{ end }}{{ end }}
+{{- if $rows }}
+
+### Other
+{{ template "valuesTable" $rows }}
+{{- end }}

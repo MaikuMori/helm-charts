@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.0
+
+- Bump `gotenberg` version `9.13.0` -> `9.15.0`. See the release notes for [9.13.1](https://github.com/gotenberg/gotenberg/releases/tag/v9.13.1), [9.14.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.14.0) and [9.15.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.15.0).
+- Add `libreOffice.downscaleImagesTo` (`--libreoffice-downscale-images-to`) to shrink a document's large pictures before LibreOffice reads them, and `libreOffice.pagesPerExport` (`--libreoffice-pages-per-export`) to export long documents in parts. Both lower the memory documents with large photos need.
+- **Upstream behaviour change**: with `libreOffice.maxMemory` unset, Gotenberg stops LibreOffice shortly before the container's memory limit on cgroup v2 and answers `422`, instead of the container getting OOM-killed.
+- **Upstream behaviour change**: the image ships the metric-compatible Caladea 1.002, so documents set in Cambria break lines as in Word and may change page count.
+- **Upstream fix**: a Chromium restart no longer crashes Gotenberg, a LibreOffice crash retry converts the document instead of answering `400`, and `exportNotes=false` and `skipEmptyPages=false` reach LibreOffice again.
+- Group the README's values table by area, leave unset defaults blank, and describe every value.
+
 ## 2.2.0
 
 - Bump `gotenberg` version `9.11.1` -> `9.13.0`. See the release notes for [9.12.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.12.0) and [9.13.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.13.0).

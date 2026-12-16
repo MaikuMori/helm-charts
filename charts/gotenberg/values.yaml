@@ -7,18 +7,24 @@
 # @ignored
 enabled: true
 
+# -- Number of pods. Ignored when `autoscaling.enabled` is true.
 replicaCount: 1  # @schema minimum: 0
 
 image:  # @schema additionalProperties: false
+  # -- Image repository
   repository: docker.io/gotenberg/gotenberg  # @schema minLength: 1
+  # -- Image pull policy
   pullPolicy: IfNotPresent  # @schema enum: [Always, IfNotPresent, Never]
   # -- Overrides the image tag whose default is the chart appVersion.
   tag: ""
   # -- Image digest, e.g. `sha256:...`. When set, the image is pulled by digest.
   digest: ""  # @schema pattern: ^(sha256:[a-f0-9]{64})?$
 
+# -- Secrets for pulling images from a private registry
 imagePullSecrets: []
+# -- Override the chart name in resource names
 nameOverride: ""
+# -- Override the full name of the resources
 fullnameOverride: ""
 
 serviceAccount:  # @schema additionalProperties: false
@@ -29,15 +35,16 @@ serviceAccount:  # @schema additionalProperties: false
   # -- Annotations to add to the service account
   annotations: {}
   # -- The name of the service account to use.
-  ## If not set and create is true, a name is generated using the fullname template
+  # If not set and create is true, a name is generated using the fullname template
   name: ""
 
+# -- Annotations to add to the pods
 podAnnotations: {}
 
 # -- Set annotations for the helm test pods (for example to disable certain kube-score checks)
 testPodAnnotations: {}
 
-# -- Image configuration for the helm test pod
+# Image configuration for the helm test pod
 testImage:  # @schema additionalProperties: false
   # -- Repository for the test image
   repository: docker.io/library/busybox  # @schema minLength: 1
@@ -52,27 +59,30 @@ podLabels: {}
 # -- Inject service discovery environment variables (`<SVCNAME>_SERVICE_HOST`, `<SVCNAME>_PORT`, ...) into the pod. Gotenberg doesn't use them, and they collide with its own configuration: a Service named `api` in the same namespace injects `API_PORT=tcp://<clusterIP>:<port>`, which Gotenberg reads as an override for `--api-port` and refuses to start.
 enableServiceLinks: false
 
+# -- Define the security context for the pod
 podSecurityContext:
   {}
   # fsGroup: 2000
 
-# -- Define the security context for the container. Keys set here override the default's, e.g. `runAsUser`, and the rest stays; set a key to loosen it, e.g. `allowPrivilegeEscalation: true`.
-# @default -- Meets the Pod Security `restricted` level: runs as non-root user 1001, with no privilege escalation, all capabilities dropped and the `RuntimeDefault` seccomp profile unless `podSecurityContext` sets one. On OpenShift, the user, non-root check and seccomp profile are left to the SCC. The root filesystem stays writable for Chromium.
+# -- Define the security context for the container. The default meets the Pod Security `restricted` level: it runs as non-root user 1001, with no privilege escalation, all capabilities dropped and the `RuntimeDefault` seccomp profile unless `podSecurityContext` sets one. On OpenShift, the user, non-root check and seccomp profile are left to the SCC. The root filesystem stays writable for Chromium. Keys set here override the default's, e.g. `runAsUser`, and the rest stays; set a key to loosen it, e.g. `allowPrivilegeEscalation: true`.
+# @default -- Pod Security `restricted`
 securityContext: {}
 
 service:  # @schema additionalProperties: false
+  # -- Service type
   type: ClusterIP  # @schema enum: [ClusterIP, NodePort, LoadBalancer]
+  # -- Service port
   port: 80  # @schema minimum: 1; maximum: 65535
   # -- Annotations to add to the service
   annotations: {}
 
-# Strategy is utilized to configure the desired upgrade approach and
-# configuration for the deployment.
+# -- Deployment update strategy, e.g. `type: Recreate`
 strategy: {}
 
 # -- Seconds a rollout may take before Kubernetes reports it failed. Each node pulls the 1.5GB image on an upgrade.
 progressDeadlineSeconds: 600
 
+# -- Container resource requests and limits
 resources:
   {}
   # We usually recommend not to specify default resources and to leave this as a conscious
@@ -87,6 +97,7 @@ resources:
   #   memory: 128Mi
 
 # -- Define the container lifecycle hooks. The default `preStop` sleep keeps the server accepting connections while Service endpoints propagate on shutdown, which prevents dropped connections during scale-down and rolling updates: an idle Gotenberg exits within milliseconds of SIGTERM. A `preStop` handler of your own, e.g. `exec`, replaces the sleep; set `lifecycle.preStop: null` to drop it.
+# @default -- `preStop` sleep of 5s
 lifecycle:
   preStop:
     sleep:
@@ -96,18 +107,21 @@ lifecycle:
 terminationGracePeriodSeconds:  # @schema type: [integer, null]; minimum: 0
 
 # -- Define the liveness probe object for the container.
+# @default -- HTTP GET `/health`
 livenessProbe:
   httpGet:
     path: /health
     port: http  # @schema type: [string, integer]
 
 # -- Define the readiness probe object for the container.
+# @default -- HTTP GET `/health`
 readinessProbe:
   httpGet:
     path: /health
     port: http  # @schema type: [string, integer]
 
 # -- Define the startup probe object for the container.
+# @default -- HTTP GET `/health`, 30 tries 10s apart
 startupProbe:
   httpGet:
     path: /health
@@ -116,19 +130,24 @@ startupProbe:
   periodSeconds: 10
 
 autoscaling:  # @schema additionalProperties: false
+  # -- Create a HorizontalPodAutoscaler, which then sets the number of pods
   enabled: false
+  # -- Minimum number of pods
   minReplicas: 1  # @schema minimum: 1
+  # -- Maximum number of pods
   maxReplicas: 100  # @schema minimum: 1
+  # -- Scaling behavior of the HorizontalPodAutoscaler
   behavior: {}
+  # -- Additional metrics for the HorizontalPodAutoscaler
   extraMetrics: []
+  # -- Target average CPU utilization percentage
   targetCPUUtilizationPercentage: 80
   # -- (int) Target average memory utilization percentage. Leave unset to not scale on memory.
   targetMemoryUtilizationPercentage:  # @schema type: [integer, null]
 
 vpa:  # @schema additionalProperties: false
   # -- Create a VerticalPodAutoscaler resource for right-sizing pod resources.
-  # Requires the VPA controller to be installed in the cluster.
-  # See also: https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler
+  # Requires the [VPA controller](https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler) to be installed in the cluster.
   enabled: false
   # -- Update mode for VPA: Auto (resize in-place or restart), Recreate (restart to resize), InPlaceOrRecreate (resize in place, restarting only when that fails), Initial (set at creation only), Off (recommendations only)
   updateMode: "Auto"  # @schema enum: [Auto, Recreate, Initial, InPlaceOrRecreate, Off]
@@ -153,20 +172,26 @@ pdb:  # @schema additionalProperties: false
   # -- Unhealthy pod eviction policy for the PDB (e.g., AlwaysAllow)
   unhealthyPodEvictionPolicy:  # @schema type: [string, null]; enum: [IfHealthyBudget, AlwaysAllow, null]
 
+# -- Node labels for pod assignment
 nodeSelector: {}
 
+# -- Tolerations for the pods
 tolerations: []
 
+# -- Affinity rules for the pods
 affinity: {}
 
+# -- Topology spread constraints for the pods
 topologySpreadConstraints: []
 
+# -- Additional volumes for the pod, see values.yaml for an example.
 volumes: []
 #  - name: tmp-volume
 #    emptyDir:
 #      medium: Memory
 #      sizeLimit: 2Gi
 
+# -- Additional volume mounts for the Gotenberg container, see values.yaml for an example.
 volumeMounts: []
 #  - name: tmp-volume
 #    mountPath: /tmp
@@ -387,8 +412,12 @@ libreOffice:  # @schema additionalProperties: false
   denyPublicIps:  # @schema type: [boolean, null]
   # -- (bool) Route LibreOffice requests through the proxy defined by the standard `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` variables (set them via `extraEnv`), credentials included.
   enableEnvironmentProxy:  # @schema type: [boolean, null]
-  # -- (string) Set the memory LibreOffice may hold during a conversion, e.g. "900MB". Over it, Gotenberg kills LibreOffice and answers that conversion 422. Keep it and `chromium.maxMemory` together under the container's memory limit. Empty disables it. Added in Gotenberg 9.6.0.
+  # -- (string) Set the memory LibreOffice may hold during a conversion, e.g. "900MB". Over it, Gotenberg kills LibreOffice and answers that conversion 422. Keep it and `chromium.maxMemory` together under the container's memory limit. Unset, Gotenberg 9.14.0 and later stop LibreOffice shortly before the container's memory limit instead, on cgroup v2. Added in Gotenberg 9.6.0.
   maxMemory:  # @schema type: [string, null]
+  # -- (int) Set the default of the `downscaleImagesTo` form field: the JPEG and PNG pictures of an OOXML or ODF document shrink to that many pixels on their longest side before LibreOffice reads them, which bounds the memory a conversion needs. Leave unset for the upstream default (0, pictures kept as they are). Added in Gotenberg 9.14.0.
+  downscaleImagesTo:  # @schema type: [integer, null]; minimum: 0
+  # -- (int) Set the default of the `pagesPerExport` form field: a document of more pages exports in parts of that many pages, each from a fresh load, merged into one PDF, so LibreOffice holds one part's pictures at a time. A document whose pictures fit `maxMemory`, or else the container's memory, exports in one part. Leave unset for the upstream default (0, one part). Added in Gotenberg 9.15.0.
+  pagesPerExport:  # @schema type: [integer, null]; minimum: 0
   # -- (bool) Run the macros of converted documents, including those bound to document events. Macros run code inside the container: enable it only for trusted documents.
   enableMacros:  # @schema type: [boolean, null]
 
