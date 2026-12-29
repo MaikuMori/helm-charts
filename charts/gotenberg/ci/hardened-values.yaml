@@ -1,18 +1,10 @@
 # Example hardening for untrusted callers: a starting point to adjust to your
 # cluster, not a complete setup.
 
-# Reject outbound requests to private, loopback and link-local addresses from
-# every module that fetches URLs.
-api:
-  downloadFromDenyPrivateIps: true
-chromium:
-  denyPrivateIps: true
-libreOffice:
-  denyPrivateIps: true
-pdf:
-  denyPrivateIps: true
-webhook:
-  denyPrivateIps: true
+# Refuse every outbound request to a private, loopback or link-local address.
+outbound:
+  deny:
+    - private
 
 networkPolicy:
   enabled: true

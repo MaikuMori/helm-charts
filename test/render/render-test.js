@@ -1,11 +1,11 @@
 // Exercises every Gotenberg release installed in the current cluster with the
-// fixtures in test/render: Chromium and LibreOffice conversions, a Chromium
+// fixtures in test/render: Chromium, LibreOffice and built-in conversions, a Chromium
 // screenshot, a conversion with a stage, and merging, PDF/A remediation and
 // reading document info on the PDF routes. PDFs are checked for the fixture's
 // text and page count, the screenshot for its format, dimensions and size.
-// Releases with a metrics Service must serve Gotenberg's metrics. Releases running with
-// --chromium-deny-private-ips must refuse to render a private address, and
-// releases running with --pdf-deny-private-ips to timestamp against one.
+// Releases with a metrics Service must serve Gotenberg's metrics. Releases that
+// deny private addresses must refuse to render one with Chromium and to
+// timestamp against one.
 // Every release must resolve and reach a public address, and reach another
 // release's Service and pod only when no NetworkPolicy restricts its egress.
 // Needs pdftotext and pdfinfo (poppler-utils).
@@ -99,6 +99,10 @@ const STEPS = [
   ['LibreOffice converts a spreadsheet (and evaluates its formula)', async api => {
     const pdf = await api('/forms/libreoffice/convert', [fixture('spreadsheet.xlsx')]);
     return expectPdf(pdf, ['Spreadsheet render test', '42']);
+  }],
+  ['The built-in converter converts a Word document', async api => {
+    const pdf = await api('/forms/convert', [fixture('document.docx')]);
+    return expectPdf(pdf, ['LibreOffice render test'], 1);
   }],
   ['Chromium takes a screenshot', async api => {
     const png = await api('/forms/chromium/screenshot/html', [fixture('index.html')]);
@@ -198,7 +202,8 @@ async function main() {
         }
       }
 
-      if (args.includes('--pdf-deny-private-ips')) {
+      const deniesPrivate = module => ['--outbound-deny=private', `--${module}-deny-private-ips=true`].some(arg => args.includes(arg));
+      if (deniesPrivate('pdf')) {
         const label = `PDF timestamp stage refuses ${PRIVATE_URL}`;
         const form = new FormData();
         form.append('files', new Blob([fs.readFileSync(path.join(FIXTURES, 'index.html'))]), 'index.html');
@@ -212,7 +217,7 @@ async function main() {
         }
       }
 
-      if (args.includes('--chromium-deny-private-ips')) {
+      if (deniesPrivate('chromium')) {
         const label = `Chromium refuses ${PRIVATE_URL}`;
         const form = new FormData();
         form.append('url', PRIVATE_URL);

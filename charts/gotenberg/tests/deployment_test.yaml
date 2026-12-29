@@ -472,3 +472,92 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.containers[0].lifecycle
+
+  - it: covers a request timeout longer than Gotenberg's default shutdown
+    set:
+      api.timeout: 1m30.5s
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 101
+
+  - it: keeps the default grace period under a short request timeout
+    set:
+      api.timeout: 1500ms
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 40
+
+  - it: counts hours in the request timeout
+    set:
+      api.timeout: +1.5h
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 5410
+
+  - it: prefers an explicit shutdown duration over the request timeout
+    set:
+      api.timeout: 300s
+      gotenberg.gracefulShutdownDurationSec: 20
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 30
+
+  - it: passes outbound rules, shared and per feature
+    set:
+      outbound.deny: [private]
+      webhook.outboundDenyExcept: [.svc.cluster.local]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --outbound-deny=private
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --webhook-outbound-deny-except=.svc.cluster.local
+
+  - it: refuses a shared outbound exception with nothing denied
+    set:
+      outbound.denyExcept: [minio.internal]
+    asserts:
+      - failedTemplate:
+          errorPattern: "outbound.denyExcept needs outbound.deny"
+
+  - it: refuses a feature's outbound exception when only another feature denies
+    set:
+      webhook.outboundDeny: [private]
+      chromium.outboundDenyExcept: [minio.internal]
+    asserts:
+      - failedTemplate:
+          errorPattern: "chromium.outboundDenyExcept needs outbound.deny or chromium.outboundDeny"
+
+  - it: accepts a shared outbound exception to a feature's rules
+    set:
+      chromium.outboundDeny: [private]
+      outbound.denyExcept: [minio.internal]
+    asserts:
+      - notFailedTemplate: {}
+
+  - it: accepts an outbound exception to rules from extraEnv
+    set:
+      outbound.denyExcept: [minio.internal]
+      extraEnv:
+        - name: OUTBOUND_DENY
+          value: private
+    asserts:
+      - notFailedTemplate: {}
+
+  # helm upgrade --reuse-values leaves out sections a newer chart adds.
+  - it: renders without the sections added in 2.4.0
+    set:
+      outbound: null
+      convert: null
+      shared: null
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - gotenberg
+            - --api-port=3000

@@ -4,8 +4,8 @@ icon: https://user-images.githubusercontent.com/8983173/130322857-185831e2-f041-
 description: A Helm chart for Gotenberg
 
 type: application
-version: "2.3.0"
-appVersion: "9.17.1"
+version: "2.4.0"
+appVersion: "9.18.0"
 kubeVersion: ">=1.30.0-0"
 
 keywords:
@@ -39,12 +39,16 @@ annotations:
     url: https://raw.githubusercontent.com/MaikuMori/helm-charts/master/pubkey.asc
   artifacthub.io/changes: |
     - kind: changed
-      description: Bump Gotenberg to 9.15.0
+      description: Bump Gotenberg to 9.18.0
     - kind: added
-      description: Add libreOffice.downscaleImagesTo and libreOffice.pagesPerExport to lower the memory documents with large pictures need
+      description: Add outbound.deny and outbound.denyExcept, one set of rules for every request Gotenberg sends, and outboundDeny values for Chromium, LibreOffice, webhooks and downloadFrom
+    - kind: added
+      description: Add api.disable, api.enableSystemRoutesTelemetry, outbound.enableEnvironmentProxy, the convert values, shared.maxMemory and logging.stdFormat gcp
+    - kind: deprecated
+      description: Deprecate the 41 values whose flags Gotenberg 9.17 deprecates. They still work, and the README lists what to use instead
     - kind: changed
-      description: Upstream, Gotenberg stops LibreOffice shortly before the container's memory limit when libreOffice.maxMemory is unset, and documents set in Cambria break lines as in Word
-    - kind: fixed
-      description: Upstream, a Chromium restart no longer crashes Gotenberg, and a LibreOffice crash retry converts the document instead of answering 400
+      description: terminationGracePeriodSeconds follows api.timeout when it is over 30 seconds, as Gotenberg's own shutdown does
     - kind: changed
-      description: Group the README's values table by area and describe every value
+      description: Upstream, a container memory limit lowers Chromium's default concurrency to one conversion per 512MiB
+    - kind: changed
+      description: Update the helm test image

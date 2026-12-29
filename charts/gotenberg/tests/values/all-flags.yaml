@@ -1,6 +1,30 @@
 # Sets every value that maps to a Gotenberg flag, so the snapshot covers each one.
 # Add a value here when adding a flag; values are placeholders and only need to render.
+outbound:
+  deny:
+    - private
+    - .deny.example.com
+  denyExcept:
+    - 192.0.2.0/24
+    - denyexcept.example.com
+  enableEnvironmentProxy: true
+convert:
+  maxConcurrency: 7
+  maxMemory: maxMemory-value
+  maxQueueSize: 7
+shared:
+  maxMemory: maxMemory-value
 api:
+  disable:
+    - webhook
+    - download-from
+  enableSystemRoutesTelemetry: true
+  downloadFromOutboundDeny:
+    - private
+    - .downloadfromoutbounddeny.example.com
+  downloadFromOutboundDenyExcept:
+    - 192.0.2.0/24
+    - downloadfromoutbounddenyexcept.example.com
   archiveMaxEntries: 20000000
   archiveMaxRatio: 7
   bodyLimit: bodyLimit-value
@@ -36,6 +60,12 @@ api:
   startTimeout: 7s
   timeout: 7s
 chromium:
+  outboundDeny:
+    - private
+    - .outbounddeny.example.com
+  outboundDenyExcept:
+    - 192.0.2.0/24
+    - outbounddenyexcept.example.com
   allowFileAccessFromFiles: true
   allowInsecureLocalhost: true
   allowList:
@@ -70,6 +100,12 @@ gotenberg:
   gracefulShutdownDurationSec: 37
   hideBanner: true
 libreOffice:
+  outboundDeny:
+    - private
+    - .outbounddeny.example.com
+  outboundDenyExcept:
+    - 192.0.2.0/24
+    - outbounddenyexcept.example.com
   allowList:
     - ^https://[a-z]{1,10}\.allowList\.example\.com(:|/|$)
     - ^https://allowList\.example\.com/
@@ -113,6 +149,12 @@ pdf:
   maxRenderPixels: 50000000
   maxStreamBytes: maxStreamBytes-value
 webhook:
+  outboundDeny:
+    - private
+    - .outbounddeny.example.com
+  outboundDenyExcept:
+    - 192.0.2.0/24
+    - outbounddenyexcept.example.com
   allowList:
     - ^https://[a-z]{1,10}\.allowList\.example\.com(:|/|$)
     - ^https://allowList\.example\.com/
