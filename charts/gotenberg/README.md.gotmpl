@@ -113,13 +113,13 @@ Chart releases are typically published when new features or breaking changes are
 To use a specific version of Gotenberg:
 
 ```console
-helm upgrade --install my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.18.0"
+helm upgrade --install my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.19.1"
 ```
 
 Or with `--rollback-on-failure` (`--atomic` on Helm 3) for automatic rollback on failure:
 
 ```console
-helm upgrade --install --rollback-on-failure my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.18.0"
+helm upgrade --install --rollback-on-failure my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.19.1"
 ```
 
 This allows you to stay current with Gotenberg releases without waiting for a new chart version, as there are typically no breaking changes within a major version. A newer flag the chart maps needs a Gotenberg version that has it.
@@ -130,17 +130,17 @@ Tags can be moved to point at a different image. To pull exactly the image you r
 
 ```console
 helm upgrade --install my-release oci://ghcr.io/maikumori/helm-charts/gotenberg \
-  --set image.tag="9.18.0" --set image.digest="sha256:<digest>"
+  --set image.tag="9.19.1" --set image.digest="sha256:<digest>"
 ```
 
-`docker buildx imagetools inspect gotenberg/gotenberg:9.18.0` prints the digest. The `helm test` image is pinned by digest unless you set `testImage.tag` or `testImage.digest`.
+`docker buildx imagetools inspect gotenberg/gotenberg:9.19.1` prints the digest. The `helm test` image is pinned by digest unless you set `testImage.tag` or `testImage.digest`.
 
 ### Using a Smaller Image
 
 The default image has both Chromium and LibreOffice. Since Gotenberg 9.17.0, `/forms/convert` converts documents, HTML and Markdown without either, and the `-slim` image, a quarter of the size, has just that and the PDF routes:
 
 ```console
-helm upgrade --install my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.18.0-slim"
+helm upgrade --install my-release oci://ghcr.io/maikumori/helm-charts/gotenberg --set image.tag="9.19.1-slim"
 ```
 
 The `-chromium` and `-libreoffice` images add one of the engines. Leave the `chromium` and `libreOffice` values of an engine the image lacks unset: Gotenberg refuses its flags at startup. See [Choose a converter](https://gotenberg.dev/docs/convert/choose).
