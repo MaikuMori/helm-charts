@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.5.0
+
+- Bump `gotenberg` version `9.18.0` -> `9.19.1`. See the release notes for [9.18.1](https://github.com/gotenberg/gotenberg/releases/tag/v9.18.1), [9.19.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.19.0) and [9.19.1](https://github.com/gotenberg/gotenberg/releases/tag/v9.19.1), and the upgrade guide [from 9.18 to 9.19](https://gotenberg.dev/docs/upgrade/from-9-18-to-9-19).
+- **Upstream security fix**: the image ships LibreOffice 26.8.4.1 with its security fixes. Upgrade if you convert Office files from people you don't trust.
+- **Upstream feature**: `emailAttachments` on `/forms/convert` embeds an email's attachments in the PDF (the default), only lists them, or adds them as pages.
+- **Upstream behaviour change**: HTML files converted with LibreOffice no longer load the style sheets they link to. Use `/forms/chromium/convert/html` or `/forms/convert/html` instead.
+- **Upstream behaviour change**: more Office fonts, such as Aptos, Segoe UI, Garamond and Consolas, print in close free fonts on `/forms/libreoffice/convert`, so page breaks may move.
+- **Upstream behaviour change**: `flatten-transparency` answers `400` for a picture past `pdf.maxImagePixels` that it can't draw at a lower resolution, and `flatten-transparency` and `render` for a gradient past `pdf.maxStreamBytes`. They used to leave them out.
+- **Upstream fix**: a document that embeds a font no longer makes later documents lose letters on `/forms/libreoffice/convert`.
+
 ## 2.4.0
 
 - Bump `gotenberg` version `9.15.0` -> `9.18.0`. See the release notes for [9.16.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.16.0), [9.17.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.17.0), [9.17.1](https://github.com/gotenberg/gotenberg/releases/tag/v9.17.1) and [9.18.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.18.0), and the upgrade guides [from 9.16 to 9.17](https://gotenberg.dev/docs/upgrade/from-9-16-to-9-17) and [from 9.17 to 9.18](https://gotenberg.dev/docs/upgrade/from-9-17-to-9-18).
