@@ -4,6 +4,56 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: changed
+          description: Bump Gotenberg to 9.18.0
+        - kind: added
+          description: Add outbound.deny and outbound.denyExcept, one set of rules for every request Gotenberg sends, and outboundDeny values for Chromium, LibreOffice, webhooks and downloadFrom
+        - kind: added
+          description: Add api.disable, api.enableSystemRoutesTelemetry, outbound.enableEnvironmentProxy, the convert values, shared.maxMemory and logging.stdFormat gcp
+        - kind: deprecated
+          description: Deprecate the 41 values whose flags Gotenberg 9.17 deprecates. They still work, and the README lists what to use instead
+        - kind: changed
+          description: terminationGracePeriodSeconds follows api.timeout when it is over 30 seconds, as Gotenberg's own shutdown does
+        - kind: changed
+          description: Upstream, a container memory limit lowers Chromium's default concurrency to one conversion per 512MiB
+        - kind: changed
+          description: Update the helm test image
+      artifacthub.io/links: |
+        - name: Projects Homepage
+          url: https://gotenberg.dev/
+        - name: Projects GitHub
+          url: https://github.com/gotenberg/gotenberg
+        - name: Chart's GitHub
+          url: https://github.com/MaikuMori/helm-charts/tree/master/charts/gotenberg
+        - name: Chart's Changelog
+          url: https://github.com/MaikuMori/helm-charts/blob/master/charts/gotenberg/CHANGELOG.md
+      artifacthub.io/signKey: |
+        fingerprint: F29F20C1CBD1FDE9566828E0641F7D67BC03019B
+        url: https://raw.githubusercontent.com/MaikuMori/helm-charts/master/pubkey.asc
+    apiVersion: v2
+    appVersion: 9.18.0
+    created: "2026-12-30T01:57:37.905129273Z"
+    description: A Helm chart for Gotenberg
+    digest: 4c61771418f7474fbe2c1d98eb0a428bca09dacafedf8521f1625ebee439b22f
+    icon: https://user-images.githubusercontent.com/8983173/130322857-185831e2-f041-46eb-a17f-0a69d066c4e5.png
+    keywords:
+    - gotenberg
+    - pdf
+    kubeVersion: '>=1.30.0-0'
+    maintainers:
+    - email: mikskalnins@maikumori.com
+      name: MaikuMori
+      url: maikumori.com
+    name: gotenberg
+    sources:
+    - https://github.com/gotenberg/gotenberg
+    - https://github.com/MaikuMori/helm-charts/tree/master/charts/gotenberg
+    type: application
+    urls:
+    - https://github.com/MaikuMori/helm-charts/releases/download/gotenberg-2.4.0/gotenberg-2.4.0.tgz
+    version: 2.4.0
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
           description: Bump Gotenberg to 9.15.0
         - kind: added
           description: Add libreOffice.downscaleImagesTo and libreOffice.pagesPerExport to lower the memory documents with large pictures need
@@ -2026,4 +2076,4 @@ entries:
     urls:
     - https://github.com/MaikuMori/helm-charts/releases/download/gotenberg-0.1.0/gotenberg-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-16T19:48:05.332344959Z"
+generated: "2026-12-30T01:57:37.90521547Z"
