@@ -170,13 +170,55 @@ tests:
 
   - it: accepts every duration form Gotenberg parses
     set:
-      api.timeout: "0"
-      api.startTimeout: .5s
+      api.timeout: +0h1.5m
+      api.startTimeout: "0"
+      libreOffice.startTimeout: .5s
       chromium.startTimeout: 1µs
       chromium.idleShutdownTimeout: 1m30s
       webhook.retryMinWait: +30s
     asserts:
       - notFailedTemplate: {}
+
+  - it: rejects a request timeout of 0
+    set:
+      api.timeout: 0h0.0s
+    asserts:
+      - failedTemplate:
+          errorPattern: "/api/timeout"
+
+  - it: rejects a negative request timeout
+    set:
+      api.timeout: -30s
+    asserts:
+      - failedTemplate:
+          errorPattern: "/api/timeout"
+
+  - it: accepts every kind of outbound destination
+    set:
+      outbound.deny: [private, public, all, minio.internal, .corp.example, 10.0.0.5, 10.0.0.0/8, "fd00::/8"]
+    asserts:
+      - notFailedTemplate: {}
+
+  - it: rejects a URL as an outbound destination
+    set:
+      outbound.deny: ["https://example.com/"]
+    asserts:
+      - failedTemplate:
+          errorPattern: "/outbound/deny"
+
+  - it: rejects a wildcard as an outbound destination
+    set:
+      chromium.outboundDeny: ["*.example.com"]
+    asserts:
+      - failedTemplate:
+          errorPattern: "/chromium/outboundDeny"
+
+  - it: rejects disabling an unknown feature
+    set:
+      api.disable: [screenshots]
+    asserts:
+      - failedTemplate:
+          errorPattern: "/api/disable"
 
   - it: rejects a duration without a unit
     set:

@@ -143,6 +143,63 @@ Fails on authentication settings Gotenberg refuses at startup.
 {{- end }}
 
 {{/*
+Adds the sections `helm upgrade --reuse-values` leaves out when upgrading from
+a chart that didn't have them.
+*/}}
+{{- define "gotenberg.addMissingSections" -}}
+{{- range list "outbound" "convert" "shared" }}
+{{- if not (index $.Values .) }}
+{{- $_ := set $.Values . dict }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{/*
+Fails on outbound exceptions with nothing denied, which Gotenberg refuses at startup.
+*/}}
+{{- define "gotenberg.validateOutbound" -}}
+{{- $fromEnv := list }}
+{{- range .Values.extraEnv }}
+{{- $fromEnv = append $fromEnv .name }}
+{{- end }}
+{{- $shared := or .Values.outbound.deny (has "OUTBOUND_DENY" $fromEnv) }}
+{{- $any := $shared }}
+{{- range list
+  (list "api.downloadFromOutboundDeny" .Values.api.downloadFromOutboundDeny .Values.api.downloadFromOutboundDenyExcept "API_DOWNLOAD_FROM_OUTBOUND_DENY")
+  (list "chromium.outboundDeny" .Values.chromium.outboundDeny .Values.chromium.outboundDenyExcept "CHROMIUM_OUTBOUND_DENY")
+  (list "libreOffice.outboundDeny" .Values.libreOffice.outboundDeny .Values.libreOffice.outboundDenyExcept "LIBREOFFICE_OUTBOUND_DENY")
+  (list "webhook.outboundDeny" .Values.webhook.outboundDeny .Values.webhook.outboundDenyExcept "WEBHOOK_OUTBOUND_DENY")
+}}
+{{- $own := or (index . 1) (has (index . 3) $fromEnv) }}
+{{- $any = or $any $own }}
+{{- if and (index . 2) (not (or $shared $own)) }}
+{{- fail (printf "%sExcept needs outbound.deny or %s" (index . 0) (index . 0)) }}
+{{- end }}
+{{- end }}
+{{- if and .Values.outbound.denyExcept (not $any) }}
+{{- fail "outbound.denyExcept needs outbound.deny" }}
+{{- end }}
+{{- end }}
+
+{{/*
+Seconds Gotenberg waits for running requests when it stops. Unset, it's
+api.timeout, and at least 30.
+*/}}
+{{- define "gotenberg.shutdownSeconds" -}}
+{{- if not (kindIs "invalid" .Values.gotenberg.gracefulShutdownDurationSec) }}
+{{- .Values.gotenberg.gracefulShutdownDurationSec | int64 }}
+{{- else }}
+{{- $units := dict "h" 3600.0 "m" 60.0 "s" 1.0 "ms" 0.001 }}
+{{- $seconds := 0.0 }}
+{{- range regexFindAll "[0-9.]+[^0-9.]+" (.Values.api.timeout | default "") -1 }}
+{{- $unit := regexFind "[^0-9.]+$" . }}
+{{- $seconds = addf $seconds (mulf (trimSuffix $unit . | float64) (get $units $unit | default 0.0)) }}
+{{- end }}
+{{- max 30 (ceil $seconds) }}
+{{- end }}
+{{- end }}
+
+{{/*
 A probe as set in values, with the default HTTP check following
 api.tlsSecretName and api.rootPath. A probe with another handler drops the
 default httpGet, which Kubernetes refuses next to it.
@@ -196,11 +253,16 @@ test/flags-test.js reads this table.
 */}}
 {{- define "gotenberg.flags" -}}
 {{- range list
+  (list "outbound-deny" .Values.outbound.deny)
+  (list "outbound-deny-except" .Values.outbound.denyExcept)
+  (list "outbound-enable-environment-proxy" .Values.outbound.enableEnvironmentProxy)
   (list "api-timeout" .Values.api.timeout)
   (list "api-body-limit" .Values.api.bodyLimit)
   (list "api-root-path" .Values.api.rootPath)
   (list "api-correlation-id-header" .Values.api.correlationIdHeader)
   (list "api-disable-health-check-route-telemetry" .Values.api.disableHealthCheckRouteTelemetry)
+  (list "api-disable" .Values.api.disable)
+  (list "api-enable-system-routes-telemetry" .Values.api.enableSystemRoutesTelemetry)
   (list "api-enable-debug-route" .Values.api.enableDebugRoute)
   (list "api-start-timeout" .Values.api.startTimeout)
   (list "api-enable-oidc-auth" .Values.api.enableOidcAuth)
@@ -211,6 +273,8 @@ test/flags-test.js reads this table.
   (list "api-download-from-deny-list" .Values.api.downloadFromDenyList)
   (list "api-download-from-deny-private-ips" .Values.api.downloadFromDenyPrivateIps)
   (list "api-download-from-deny-public-ips" .Values.api.downloadFromDenyPublicIps)
+  (list "api-download-from-outbound-deny" .Values.api.downloadFromOutboundDeny)
+  (list "api-download-from-outbound-deny-except" .Values.api.downloadFromOutboundDenyExcept)
   (list "api-download-from-max-retry" .Values.api.downloadFromMaxRetry)
   (list "api-download-from-max-concurrency" .Values.api.downloadFromMaxConcurrency)
   (list "api-download-from-max-entries" .Values.api.downloadFromMaxEntries)
@@ -221,6 +285,9 @@ test/flags-test.js reads this table.
   (list "api-disable-root-route-telemetry" .Values.api.disableRootRouteTelemetry)
   (list "api-disable-debug-route-telemetry" .Values.api.disableDebugRouteTelemetry)
   (list "api-disable-version-route-telemetry" .Values.api.disableVersionRouteTelemetry)
+  (list "convert-max-concurrency" .Values.convert.maxConcurrency)
+  (list "convert-max-memory" .Values.convert.maxMemory)
+  (list "convert-max-queue-size" .Values.convert.maxQueueSize)
   (list "chromium-restart-after" .Values.chromium.restartAfter)
   (list "chromium-auto-start" .Values.chromium.autoStart)
   (list "chromium-start-timeout" .Values.chromium.startTimeout)
@@ -230,6 +297,8 @@ test/flags-test.js reads this table.
   (list "chromium-deny-list" .Values.chromium.denyList)
   (list "chromium-deny-private-ips" .Values.chromium.denyPrivateIps)
   (list "chromium-deny-public-ips" .Values.chromium.denyPublicIps)
+  (list "chromium-outbound-deny" .Values.chromium.outboundDeny)
+  (list "chromium-outbound-deny-except" .Values.chromium.outboundDenyExcept)
   (list "chromium-ignore-certificate-errors" .Values.chromium.ignoreCertificateErrors)
   (list "chromium-disable-web-security" .Values.chromium.disableWebSecurity)
   (list "chromium-host-resolver-rules" .Values.chromium.hostResolverRules)
@@ -257,6 +326,8 @@ test/flags-test.js reads this table.
   (list "libreoffice-deny-private-ips" .Values.libreOffice.denyPrivateIps)
   (list "libreoffice-deny-public-ips" .Values.libreOffice.denyPublicIps)
   (list "libreoffice-enable-environment-proxy" .Values.libreOffice.enableEnvironmentProxy)
+  (list "libreoffice-outbound-deny" .Values.libreOffice.outboundDeny)
+  (list "libreoffice-outbound-deny-except" .Values.libreOffice.outboundDenyExcept)
   (list "libreoffice-max-memory" .Values.libreOffice.maxMemory)
   (list "libreoffice-downscale-images-to" .Values.libreOffice.downscaleImagesTo)
   (list "libreoffice-pages-per-export" .Values.libreOffice.pagesPerExport)
@@ -278,6 +349,8 @@ test/flags-test.js reads this table.
   (list "webhook-deny-list" .Values.webhook.denyList)
   (list "webhook-deny-private-ips" .Values.webhook.denyPrivateIps)
   (list "webhook-deny-public-ips" .Values.webhook.denyPublicIps)
+  (list "webhook-outbound-deny" .Values.webhook.outboundDeny)
+  (list "webhook-outbound-deny-except" .Values.webhook.outboundDenyExcept)
   (list "webhook-max-retry" .Values.webhook.maxRetry)
   (list "webhook-retry-min-wait" .Values.webhook.retryMinWait)
   (list "webhook-retry-max-wait" .Values.webhook.retryMaxWait)
@@ -289,6 +362,7 @@ test/flags-test.js reads this table.
   (list "log-level" .Values.logging.level)
   (list "log-fields-prefix" .Values.logging.fieldsPrefix)
   (list "log-std-enable-gcp-fields" .Values.logging.stdEnableGcpFields)
+  (list "shared-max-memory" .Values.shared.maxMemory)
   (list "gotenberg-hide-banner" .Values.gotenberg.hideBanner)
   (list "gotenberg-build-debug-data" .Values.gotenberg.buildDebugData)
 }}
@@ -320,7 +394,7 @@ pin; .github/scripts/check-pinned-tools.js keeps it current.
 */}}
 {{- define "gotenberg.testImage" -}}
 {{- $pinnedTag := "1.38.0" }}
-{{- $pinnedDigest := "sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4" }}
+{{- $pinnedDigest := "sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5" }}
 {{- $image := .Values.testImage }}
 {{- $tag := ternary $pinnedTag $image.tag (kindIs "invalid" $image.tag) }}
 {{- $digest := "" }}

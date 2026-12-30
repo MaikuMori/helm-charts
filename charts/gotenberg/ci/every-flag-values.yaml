@@ -1,7 +1,27 @@
 # Sets a valid value for every flag the chart maps, so CI boots Gotenberg with
 # all of them and the render test still passes. test/flags-test.js checks it
 # covers the flag table, but for the values its EVERY_FLAG_EXCLUDED lists.
+outbound:
+  deny:
+    - private
+    - blocked.example.com
+  denyExcept:
+    - .corp.example.com
+  enableEnvironmentProxy: true
+convert:
+  maxConcurrency: 2
+  maxMemory: 512MiB
+  maxQueueSize: 20
+shared:
+  maxMemory: 1GiB
 api:
+  disable:
+    - webhook
+  enableSystemRoutesTelemetry: true
+  downloadFromOutboundDeny:
+    - 192.0.2.0/24
+  downloadFromOutboundDenyExcept:
+    - files.example.com
   timeout: 60s
   bodyLimit: 100MB
   correlationIdHeader: X-Request-Id
@@ -23,6 +43,10 @@ api:
   archiveMaxEntries: 5000
   archiveMaxRatio: 50
 chromium:
+  outboundDeny:
+    - 192.0.2.0/24
+  outboundDenyExcept:
+    - assets.example.com
   restartAfter: 50
   maxConcurrency: 4
   autoStart: true
@@ -47,6 +71,10 @@ chromium:
   maxMemory: 1500MB
   debugProtocol: true
 libreOffice:
+  outboundDeny:
+    - 192.0.2.0/24
+  outboundDenyExcept:
+    - assets.example.com
   restartAfter: 5
   autoStart: true
   startTimeout: 30s
@@ -75,6 +103,10 @@ pdf:
   denyPrivateIps: true
   enableEnvironmentProxy: true
 webhook:
+  outboundDeny:
+    - 192.0.2.0/24
+  outboundDenyExcept:
+    - hooks.example.com
   enableSyncMode: true
   allowList:
     - ^https://[a-z]{1,10}\.example\.com(:|/|$)

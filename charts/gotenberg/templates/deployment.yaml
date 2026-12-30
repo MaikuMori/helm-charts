@@ -1,3 +1,4 @@
+{{- include "gotenberg.addMissingSections" . -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -62,6 +63,7 @@ spec:
           - --gotenberg-graceful-shutdown-duration={{ .Values.gotenberg.gracefulShutdownDurationSec | int64 }}s
           {{- end }}
           {{- include "gotenberg.validateAuth" . }}
+          {{- include "gotenberg.validateOutbound" . }}
           env:
           {{- with .Values.api.basicAuth }}
           {{- if .enabled }}
@@ -152,10 +154,7 @@ spec:
               readOnly: true
             {{- end }}
           {{- end }}
-      {{- $shutdown := 30 }}
-      {{- if not (kindIs "invalid" .Values.gotenberg.gracefulShutdownDurationSec) }}
-        {{- $shutdown = int .Values.gotenberg.gracefulShutdownDurationSec }}
-      {{- end }}
+      {{- $shutdown := include "gotenberg.shutdownSeconds" . | int64 }}
       terminationGracePeriodSeconds: {{ ternary (add $shutdown 10) .Values.terminationGracePeriodSeconds (kindIs "invalid" .Values.terminationGracePeriodSeconds) | int64 }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

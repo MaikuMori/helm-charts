@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.4.0
+
+- Bump `gotenberg` version `9.15.0` -> `9.18.0`. See the release notes for [9.16.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.16.0), [9.17.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.17.0), [9.17.1](https://github.com/gotenberg/gotenberg/releases/tag/v9.17.1) and [9.18.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.18.0), and the upgrade guides [from 9.16 to 9.17](https://gotenberg.dev/docs/upgrade/from-9-16-to-9-17) and [from 9.17 to 9.18](https://gotenberg.dev/docs/upgrade/from-9-17-to-9-18).
+- Add `outbound.deny` and `outbound.denyExcept`, one set of rules for every request Gotenberg sends, and `outbound.enableEnvironmentProxy`. `chromium`, `libreOffice` and `webhook` also take their own `outboundDeny` and `outboundDenyExcept`, and `api` takes `downloadFromOutboundDeny` and `downloadFromOutboundDenyExcept`.
+- Add `api.disable` to turn features off by name, `api.enableSystemRoutesTelemetry`, `convert.maxConcurrency`, `convert.maxMemory`, `convert.maxQueueSize`, `shared.maxMemory`, and `gcp` for `logging.stdFormat`.
+- **Deprecated values**: 41 values whose flags Gotenberg 9.17 deprecates still work, but Gotenberg warns at startup. See [Deprecated values](#deprecated-values) for what to use instead.
+- `terminationGracePeriodSeconds` follows `api.timeout` when it's over 30 seconds, as Gotenberg's own shutdown now does.
+- The schema refuses an `api.timeout` of 0 or less, which stops Gotenberg at startup.
+- **Upstream feature**: `/forms/convert`, `/forms/convert/html` and `/forms/convert/markdown` convert without Chromium or LibreOffice, and the `-slim` image has neither.
+- **Upstream behaviour change**: with a memory limit on the container, Chromium runs one conversion per 512MiB at once, from 1 to 6. It was always 6. Set `chromium.maxConcurrency` to keep it.
+- **Upstream behaviour change**: a request processes one PDF per CPU at once, and `GOMEMLIMIT` defaults to half of the container's memory limit.
+- **Upstream behaviour change**: the access log records a `4xx` answer at `warn` instead of `error`.
+- Update the `helm test` image, and move the examples in `values.yaml` to the README's [Value Details](https://github.com/MaikuMori/helm-charts/blob/master/charts/gotenberg/README.md#value-details).
+
+### Deprecated values
+
+| Deprecated | Use instead |
+|------------|-------------|
+| `*.denyPrivateIps`, `api.downloadFromDenyPrivateIps` | `outbound.deny: [private]` |
+| `*.denyPublicIps`, `api.downloadFromDenyPublicIps` | `outbound.deny: [public]` |
+| `*.denyList`, `api.downloadFromDenyList` | `outbound.deny`, with hosts, suffixes or ranges |
+| `*.allowList`, `api.downloadFromAllowList` | `outbound.deny: [all]`, and the hosts in `outbound.denyExcept` |
+| `*.enableEnvironmentProxy`, `api.downloadFromEnableEnvironmentProxy` | `outbound.enableEnvironmentProxy` |
+| `chromium.disableRoutes`, `libreOffice.disableRoutes`, `pdf.disableRoutes`, `pdf.disableStages`, `webhook.disable`, `api.disableDownloadFrom` | `api.disable: [chromium, libreoffice, pdf, stages, webhook, download-from]` |
+| `api.disable*RouteTelemetry` | `api.enableSystemRoutesTelemetry` |
+| `logging.stdEnableGcpFields` | `logging.stdFormat: gcp` |
+| `api.startTimeout`, `gotenberg.hideBanner`, `gotenberg.buildDebugData`, `webhook.retryMinWait`, `webhook.retryMaxWait` | Nothing: remove them |
+
+`*` is `chromium`, `libreOffice`, `pdf` or `webhook`. `outbound.deny` takes hosts, not regular expressions, and applies on top of the older values: a URL must pass both.
+
 ## 2.3.0
 
 - Bump `gotenberg` version `9.13.0` -> `9.15.0`. See the release notes for [9.13.1](https://github.com/gotenberg/gotenberg/releases/tag/v9.13.1), [9.14.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.14.0) and [9.15.0](https://github.com/gotenberg/gotenberg/releases/tag/v9.15.0).

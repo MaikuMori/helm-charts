@@ -125,7 +125,7 @@ matches a user's Chromium release with an allow list:
           command:
             - /bin/sh
             - -c
-          image: docker.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           name: wget
           securityContext:
             allowPrivilegeEscalation: false
@@ -330,7 +330,7 @@ matches a user's LibreOffice-only release on OpenShift:
           command:
             - /bin/sh
             - -c
-          image: docker.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           name: wget
           securityContext:
             allowPrivilegeEscalation: false
@@ -462,7 +462,7 @@ matches with default values:
           command:
             - /bin/sh
             - -c
-          image: docker.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           name: wget
           securityContext:
             allowPrivilegeEscalation: false
@@ -508,11 +508,19 @@ matches with every flag set:
                 - gotenberg
                 - --api-port=3007
                 - --api-enable-basic-auth
+                - --outbound-deny=private
+                - --outbound-deny=.deny.example.com
+                - --outbound-deny-except=192.0.2.0/24
+                - --outbound-deny-except=denyexcept.example.com
+                - --outbound-enable-environment-proxy=true
                 - --api-timeout=7s
                 - --api-body-limit=bodyLimit-value
                 - --api-root-path=/rootPath-value/
                 - --api-correlation-id-header=correlationIdHeader-value
                 - --api-disable-health-check-route-telemetry=false
+                - --api-disable=webhook
+                - --api-disable=download-from
+                - --api-enable-system-routes-telemetry=true
                 - --api-enable-debug-route=true
                 - --api-start-timeout=7s
                 - --api-enable-oidc-auth=false
@@ -525,6 +533,10 @@ matches with every flag set:
                 - --api-download-from-deny-list=^https://downloadFromDenyList\.example\.com/
                 - --api-download-from-deny-private-ips=true
                 - --api-download-from-deny-public-ips=true
+                - --api-download-from-outbound-deny=private
+                - --api-download-from-outbound-deny=.downloadfromoutbounddeny.example.com
+                - --api-download-from-outbound-deny-except=192.0.2.0/24
+                - --api-download-from-outbound-deny-except=downloadfromoutbounddenyexcept.example.com
                 - --api-download-from-max-retry=11
                 - --api-download-from-max-concurrency=7
                 - --api-download-from-max-entries=7
@@ -535,6 +547,9 @@ matches with every flag set:
                 - --api-disable-root-route-telemetry=true
                 - --api-disable-debug-route-telemetry=true
                 - --api-disable-version-route-telemetry=true
+                - --convert-max-concurrency=7
+                - --convert-max-memory=maxMemory-value
+                - --convert-max-queue-size=7
                 - --chromium-restart-after=7
                 - --chromium-auto-start=true
                 - --chromium-start-timeout=7s
@@ -546,6 +561,10 @@ matches with every flag set:
                 - --chromium-deny-list=^https://denyList\.example\.com/
                 - --chromium-deny-private-ips=true
                 - --chromium-deny-public-ips=true
+                - --chromium-outbound-deny=private
+                - --chromium-outbound-deny=.outbounddeny.example.com
+                - --chromium-outbound-deny-except=192.0.2.0/24
+                - --chromium-outbound-deny-except=outbounddenyexcept.example.com
                 - --chromium-ignore-certificate-errors=true
                 - --chromium-disable-web-security=true
                 - --chromium-host-resolver-rules=hostResolverRules-value
@@ -575,6 +594,10 @@ matches with every flag set:
                 - --libreoffice-deny-private-ips=true
                 - --libreoffice-deny-public-ips=true
                 - --libreoffice-enable-environment-proxy=true
+                - --libreoffice-outbound-deny=private
+                - --libreoffice-outbound-deny=.outbounddeny.example.com
+                - --libreoffice-outbound-deny-except=192.0.2.0/24
+                - --libreoffice-outbound-deny-except=outbounddenyexcept.example.com
                 - --libreoffice-max-memory=maxMemory-value
                 - --libreoffice-downscale-images-to=7
                 - --libreoffice-pages-per-export=7
@@ -600,6 +623,10 @@ matches with every flag set:
                 - --webhook-deny-list=^https://denyList\.example\.com/
                 - --webhook-deny-private-ips=true
                 - --webhook-deny-public-ips=true
+                - --webhook-outbound-deny=private
+                - --webhook-outbound-deny=.outbounddeny.example.com
+                - --webhook-outbound-deny-except=192.0.2.0/24
+                - --webhook-outbound-deny-except=outbounddenyexcept.example.com
                 - --webhook-max-retry=7
                 - --webhook-retry-min-wait=7s
                 - --webhook-retry-max-wait=7s
@@ -611,6 +638,7 @@ matches with every flag set:
                 - --log-level=debug
                 - --log-fields-prefix=fieldsPrefix-value
                 - --log-std-enable-gcp-fields=true
+                - --shared-max-memory=maxMemory-value
                 - --gotenberg-hide-banner=true
                 - --gotenberg-build-debug-data=false
                 - --gotenberg-graceful-shutdown-duration=37s
@@ -707,7 +735,7 @@ matches with every flag set:
           command:
             - /bin/sh
             - -c
-          image: docker.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           name: wget
           securityContext:
             allowPrivilegeEscalation: false
@@ -969,7 +997,7 @@ matches with every optional resource enabled:
           command:
             - /bin/sh
             - -c
-          image: docker.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           name: wget
           securityContext:
             allowPrivilegeEscalation: false
@@ -1182,7 +1210,7 @@ matches with the CRD-backed and policy resources enabled:
           command:
             - /bin/sh
             - -c
-          image: docker.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           name: wget
           securityContext:
             allowPrivilegeEscalation: false
@@ -1245,11 +1273,7 @@ matches with the documented hardened values:
             - args:
                 - gotenberg
                 - --api-port=3000
-                - --api-download-from-deny-private-ips=true
-                - --chromium-deny-private-ips=true
-                - --libreoffice-deny-private-ips=true
-                - --pdf-deny-private-ips=true
-                - --webhook-deny-private-ips=true
+                - --outbound-deny=private
               env: null
               image: docker.io/gotenberg/gotenberg:0.0.0
               imagePullPolicy: IfNotPresent
@@ -1398,7 +1422,7 @@ matches with the documented hardened values:
           command:
             - /bin/sh
             - -c
-          image: docker.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           name: wget
           securityContext:
             allowPrivilegeEscalation: false
