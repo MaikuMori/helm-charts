@@ -4,6 +4,52 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: changed
+          description: Bump Gotenberg to 9.19.1
+        - kind: security
+          description: Upstream, LibreOffice is updated to 26.8.4.1 with its security fixes
+        - kind: changed
+          description: Upstream, HTML files converted with LibreOffice no longer load the style sheets they link to
+        - kind: changed
+          description: Upstream, more Office fonts print in close free fonts on the LibreOffice route, so page breaks may move
+        - kind: changed
+          description: Upstream, flatten-transparency and render answer 400 past a picture or gradient limit instead of leaving it out
+      artifacthub.io/links: |
+        - name: Projects Homepage
+          url: https://gotenberg.dev/
+        - name: Projects GitHub
+          url: https://github.com/gotenberg/gotenberg
+        - name: Chart's GitHub
+          url: https://github.com/MaikuMori/helm-charts/tree/master/charts/gotenberg
+        - name: Chart's Changelog
+          url: https://github.com/MaikuMori/helm-charts/blob/master/charts/gotenberg/CHANGELOG.md
+      artifacthub.io/signKey: |
+        fingerprint: F29F20C1CBD1FDE9566828E0641F7D67BC03019B
+        url: https://raw.githubusercontent.com/MaikuMori/helm-charts/master/pubkey.asc
+    apiVersion: v2
+    appVersion: 9.19.1
+    created: "2026-12-30T23:38:56.782360197Z"
+    description: A Helm chart for Gotenberg
+    digest: 1efeac666ff76a4600f1ef5505db58893303d00db107bae07f28cb60c1063b34
+    icon: https://user-images.githubusercontent.com/8983173/130322857-185831e2-f041-46eb-a17f-0a69d066c4e5.png
+    keywords:
+    - gotenberg
+    - pdf
+    kubeVersion: '>=1.30.0-0'
+    maintainers:
+    - email: mikskalnins@maikumori.com
+      name: MaikuMori
+      url: maikumori.com
+    name: gotenberg
+    sources:
+    - https://github.com/gotenberg/gotenberg
+    - https://github.com/MaikuMori/helm-charts/tree/master/charts/gotenberg
+    type: application
+    urls:
+    - https://github.com/MaikuMori/helm-charts/releases/download/gotenberg-2.5.0/gotenberg-2.5.0.tgz
+    version: 2.5.0
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
           description: Bump Gotenberg to 9.18.0
         - kind: added
           description: Add outbound.deny and outbound.denyExcept, one set of rules for every request Gotenberg sends, and outboundDeny values for Chromium, LibreOffice, webhooks and downloadFrom
@@ -2076,4 +2122,4 @@ entries:
     urls:
     - https://github.com/MaikuMori/helm-charts/releases/download/gotenberg-0.1.0/gotenberg-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-30T01:57:37.90521547Z"
+generated: "2026-12-30T23:38:56.782520286Z"
